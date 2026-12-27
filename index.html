@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BMI ক্যালকুলেটর - কমিউনিটি ক্লিনিক</title>
+  <!-- Load Tailwind CSS for responsive layout & Hind Siliguri Bengali Font -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --accent: #e6f4f1;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: 'Hind Siliguri', sans-serif;
+    }
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+    /* Custom Editable Clinic Name Field */
+    .clinic-name-input {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px dashed rgba(255, 255, 255, 0.85);
+      color: #ffffff;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+    .clinic-name-input::placeholder {
+      color: rgba(255, 255, 255, 0.78);
+    }
+    .clinic-name-input:focus {
+      background: rgba(255, 255, 255, 0.28);
+      border-style: solid;
+      outline: none;
+    }
+    /* BMI Gauge Pointer Animation */
+    #gaugePointer {
+      transition: left 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* Print Slip Styling */
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      header {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 1.5px solid #0f766e !important;
+        box-shadow: none !important;
+      }
+      .clinic-name-input {
+        background: transparent !important;
+        border: none !important;
+        color: #000000 !important;
+        font-size: 1.25rem !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-5 min-h-screen flex flex-col">
+  <!-- Main Container -->
+  <div class="w-full max-w-2xl mx-auto flex-1">
+
+    <!-- Header Section with Editable Clinic Name -->
+    <header class="bg-gradient-to-br from-[#0f766e] to-[#0d9488] text-white p-5 rounded-2xl text-center shadow-lg mb-4">
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">
+        BMI (ওজন ও উচ্চতা) ক্যালকুলেটর
+      </h1>
+      <input
+        type="text"
+        id="clinicNameInput"
+        class="clinic-name-input w-full max-w-lg px-3 py-2 rounded-xl text-lg font-semibold"
+        value="ভাগবা কমিউনিটি ক্লিনিক, কয়রা, খুলনা"
+        placeholder="আপনার ক্লিনিকের নাম লিখুন..."
+        aria-label="ক্লিনিকের নাম"
+      />
+      <p class="no-print text-xs sm:text-sm opacity-90 mt-1.5">
+        (নিজের ক্লিনিকের নাম বসাতে উপরের নামের ওপর ক্লিক করে এডিট করুন — এটি স্বয়ংক্রিয়ভাবে সেভ থাকবে)
+      </p>
+    </header>
+
+    <!-- Input Card -->
+    <section class="no-print bg-white rounded-2xl p-4 sm:p-6 shadow-md border border-slate-200/70 mb-4">
+      <!-- Patient Info (Optional for Printable Slip) -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+        <div class="sm:col-span-2">
+          <label for="patientName" class="block text-sm font-semibold text-[#115e59] mb-1">
+            রোগীর নাম (ঐচ্ছিক)
+          </label>
+          <input
+            type="text"
+            id="patientName"
+            placeholder="যেমন: মোঃ রহিম উদ্দীন"
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-base focus:outline-none focus:border-[#0f766e] focus:ring-2 focus:ring-teal-500/20"
+          />
+        </div>
+        <div>
+          <label for="patientAge" class="block text-sm font-semibold text-[#115e59] mb-1">
+            বয়স (বছর)
+          </label>
+          <input
+            type="number"
+            id="patientAge"
+            min="1"
+            max="120"
+            placeholder="যেমন: 35"
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-base focus:outline-none focus:border-[#0f766e] focus:ring-2 focus:ring-teal-500/20"
+          />
+        </div>
+      </div>
+
+      <!-- Weight Input -->
+      <div class="mb-4">
+        <label for="weightKg" class="block text-sm font-semibold text-[#115e59] mb-1">
+          ওজন (কেজি) *
+        </label>
+        <input
+          type="number"
+          id="weightKg"
+          step="0.1"
+          min="1"
+          max="300"
+          placeholder="যেমন: 62"
+          class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-base focus:outline-none focus:border-[#0f766e] focus:ring-2 focus:ring-teal-500/20"
+        />
+      </div>
+
+      <!-- Height Mode Tabs -->
+      <label class="block text-sm font-semibold text-[#115e59] mb-1.5">
+        উচ্চতা দেওয়ার পদ্ধতি বেছে নিন:
+      </label>
+      <div class="grid grid-cols-2 gap-2 mb-3">
+        <button
+          type="button"
+          id="tabFtIn"
+          onclick="switchHeightMode('ftin')"
+          class="py-2.5 px-3 rounded-xl font-semibold text-sm sm:text-base border-2 transition cursor-pointer bg-[#0f766e] text-white border-[#0f766e]"
+        >
+          ফুট ও ইঞ্চি (Feet/Inch)
+        </button>
+        <button
+          type="button"
+          id="tabCm"
+          onclick="switchHeightMode('cm')"
+          class="py-2.5 px-3 rounded-xl font-semibold text-sm sm:text-base border-2 transition cursor-pointer bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100"
+        >
+          সেন্টিমিটার (cm)
+        </button>
+      </div>
+
+      <!-- Panel 1: Feet & Inches -->
+      <div id="panelFtIn" class="grid grid-cols-2 gap-3 mb-4">
+        <div>
+          <label for="heightFt" class="block text-sm font-medium text-slate-700 mb-1">ফুট (Feet)</label>
+          <input
+            type="number"
+            id="heightFt"
+            min="1"
+            max="8"
+            placeholder="যেমন: 5"
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-base focus:outline-none focus:border-[#0f766e] focus:ring-2 focus:ring-teal-500/20"
+          />
+        </div>
+        <div>
+          <label for="heightIn" class="block text-sm font-medium text-slate-700 mb-1">ইঞ্চি (Inches)</label>
+          <input
+            type="number"
+            id="heightIn"
+            step="0.5"
+            min="0"
+            max="11.9"
+            placeholder="যেমন: 6"
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-base focus:outline-none focus:border-[#0f766e] focus:ring-2 focus:ring-teal-500/20"
+          />
+        </div>
+      </div>
+
+      <!-- Panel 2: Centimeters -->
+      <div id="panelCm" class="hidden mb-4">
+        <label for="heightCm" class="block text-sm font-medium text-slate-700 mb-1">উচ্চতা (সেন্টিমিটার / cm)</label>
+        <input
+          type="number"
+          id="heightCm"
+          step="0.5"
+          min="30"
+          max="250"
+          placeholder="যেমন: 168"
+          class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-base focus:outline-none focus:border-[#0f766e] focus:ring-2 focus:ring-teal-500/20"
+        />
+      </div>
+
+      <!-- Validation Message Box (Inline, no alert()) -->
+      <div id="errorBox" class="hidden mb-3 px-3.5 py-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium"></div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap gap-2.5">
+        <button
+          type="button"
+          onclick="calculateBMI()"
+          class="flex-1 bg-[#0f766e] hover:bg-[#115e59] text-white font-semibold py-3 px-5 rounded-xl shadow transition cursor-pointer"
+        >
+          BMI হিসাব করুন
+        </button>
+        <button
+          type="button"
+          onclick="resetForm()"
+          class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold py-3 px-5 rounded-xl transition cursor-pointer"
+        >
+          রিসেট
+        </button>
+      </div>
+    </section>
+
+    <!-- Result & Printable Slip Section -->
+    <section id="resultSection" class="hidden print-card bg-white rounded-2xl p-4 sm:p-6 shadow-md border border-slate-200/70 mb-4">
+      <!-- Printable Patient Header -->
+      <div id="printPatientInfo" class="hidden border-b border-slate-200 pb-3 mb-4 text-center">
+        <p class="text-base sm:text-lg font-bold text-slate-800" id="printPatientText"></p>
+        <p class="text-xs text-slate-500 mt-0.5" id="printDateText"></p>
+      </div>
+
+      <!-- Main BMI Score Highlight -->
+      <div id="bmiHighlightBox" class="rounded-2xl p-5 text-center border-l-4 mb-5 bg-teal-50 border-[#0f766e]">
+        <div class="text-sm text-slate-600 font-medium">আপনার BMI (Body Mass Index)</div>
+        <div id="bmiValue" class="text-4xl sm:text-5xl font-bold my-1 text-[#0f766e]">—</div>
+        <div id="bmiCategoryBadge" class="inline-block px-4 py-1 rounded-full text-sm sm:text-base font-bold mt-1">
+          —
+        </div>
+      </div>
+
+      <!-- Color-Coded Visual BMI Gauge -->
+      <div class="mb-6">
+        <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1.5 px-0.5">
+          <span>১৫</span>
+          <span>১৮.৫</span>
+          <span>২৫</span>
+          <span>৩০</span>
+          <span>৪০+</span>
+        </div>
+        <div class="relative w-full h-5 rounded-full overflow-hidden flex shadow-inner">
+          <div class="w-[14%] bg-sky-500" title="কম ওজন (<18.5)"></div>
+          <div class="w-[26%] bg-emerald-500" title="স্বাভাবিক (18.5-24.9)"></div>
+          <div class="w-[20%] bg-amber-400" title="অতিরিক্ত ওজন (25-29.9)"></div>
+          <div class="w-[40%] bg-rose-500" title="স্থূলতা (30+)"></div>
+        </div>
+        <!-- Indicator Pointer -->
+        <div class="relative w-full h-4">
+          <div id="gaugePointer" class="absolute top-0 -translate-x-1/2 flex flex-col items-center" style="left: 0%;">
+            <div class="w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-b-[9px] border-b-slate-800"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs mt-1">
+          <div class="bg-sky-50 text-sky-800 rounded-lg py-1 px-1.5 font-semibold border border-sky-200">কম ওজন (&lt;১৮.৫)</div>
+          <div class="bg-emerald-50 text-emerald-800 rounded-lg py-1 px-1.5 font-semibold border border-emerald-200">স্বাভাবিক (১৮.৫–২৪.৯)</div>
+          <div class="bg-amber-50 text-amber-800 rounded-lg py-1 px-1.5 font-semibold border border-amber-200">অতিরিক্ত (২৫–২৯.৯)</div>
+          <div class="bg-rose-50 text-rose-800 rounded-lg py-1 px-1.5 font-semibold border border-rose-200">স্থূলতা (৩০+)</div>
+        </div>
+      </div>
+
+      <!-- Summary Stats Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+          <div class="text-xs text-slate-500 font-medium">প্রদত্ত ওজন</div>
+          <div id="statWeight" class="text-lg font-bold text-slate-800 mt-0.5">—</div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+          <div class="text-xs text-slate-500 font-medium">প্রদত্ত উচ্চতা</div>
+          <div id="statHeight" class="text-lg font-bold text-slate-800 mt-0.5">—</div>
+        </div>
+        <div class="bg-teal-50/70 border border-teal-200 rounded-xl p-3 text-center">
+          <div class="text-xs text-[#0f766e] font-semibold">আদর্শ ওজনের সীমা</div>
+          <div id="statIdealWeight" class="text-lg font-bold text-[#115e59] mt-0.5">—</div>
+        </div>
+      </div>
+
+      <!-- Practical Bengali Health Advice Box -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-4">
+        <h3 class="text-base font-bold text-[#115e59] mb-1.5">স্বাস্থ্য পরামর্শ:</h3>
+        <p id="healthAdvice" class="text-sm sm:text-base text-slate-700 leading-relaxed"></p>
+      </div>
+
+      <!-- Asian-Pacific Reference Note -->
+      <div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-3 text-xs sm:text-sm leading-relaxed mb-4">
+        <strong>নোট (এশিয়ান-প্যাসিফিক মানদণ্ড):</strong> বিশ্ব স্বাস্থ্য সংস্থার (WHO) সাধারণ মানদণ্ড অনুযায়ী স্বাভাবিক BMI ১৮.৫–২৪.৯। তবে দক্ষিণ এশীয়/বাংলাদেশিদের জন্য ঝুঁকি তুলনামূলকভাবে কম BMI-তেও শুরু হতে পারে (অতিরিক্ত ওজন ২৩–২৪.৯ এবং স্থূলতা ২৫+)। রক্তচাপ (BP) ও ডায়াবেটিস ঝুঁকি থাকলে নিয়মিত পরীক্ষা করুন।
+      </div>
+
+      <!-- Print Button -->
+      <div class="no-print flex gap-3">
+        <button
+          type="button"
+          onclick="window.print()"
+          class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-3 px-5 rounded-xl shadow transition cursor-pointer"
+        >
+          স্লিপ প্রিন্ট করুন
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="text-center mt-4 py-3 text-sm sm:text-base font-semibold text-slate-700">
+    প্রস্তুতকারকঃ নাজমূল মোড়ল, কয়রা, খুলনা।
+  </footer>
+
+  <script>
+    // LocalStorage key for editable clinic name
+    const CLINIC_NAME_KEY = "bmi_calc_clinic_name";
+    const clinicNameInput = document.getElementById("clinicNameInput");
+
+    // Load saved clinic name if available
+    const savedClinicName = localStorage.getItem(CLINIC_NAME_KEY);
+    if (savedClinicName) {
+      clinicNameInput.value = savedClinicName;
+    }
+
+    // Save clinic name on edit
+    clinicNameInput.addEventListener("input", () => {
+      localStorage.setItem(CLINIC_NAME_KEY, clinicNameInput.value);
+    });
+
+    // Bengali digit conversion helper
+    const bnDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+    function toBn(val) {
+      return String(val).replace(/\d/g, d => bnDigits[d]);
+    }
+
+    let currentHeightMode = "ftin";
+
+    // Switch between Feet/Inch and cm tabs
+    function switchHeightMode(mode) {
+      currentHeightMode = mode;
+      const tabFtIn = document.getElementById("tabFtIn");
+      const tabCm = document.getElementById("tabCm");
+      const panelFtIn = document.getElementById("panelFtIn");
+      const panelCm = document.getElementById("panelCm");
+
+      if (mode === "ftin") {
+        tabFtIn.className = "py-2.5 px-3 rounded-xl font-semibold text-sm sm:text-base border-2 transition cursor-pointer bg-[#0f766e] text-white border-[#0f766e]";
+        tabCm.className = "py-2.5 px-3 rounded-xl font-semibold text-sm sm:text-base border-2 transition cursor-pointer bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100";
+        panelFtIn.classList.remove("hidden");
+        panelCm.classList.add("hidden");
+      } else {
+        tabCm.className = "py-2.5 px-3 rounded-xl font-semibold text-sm sm:text-base border-2 transition cursor-pointer bg-[#0f766e] text-white border-[#0f766e]";
+        tabFtIn.className = "py-2.5 px-3 rounded-xl font-semibold text-sm sm:text-base border-2 transition cursor-pointer bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100";
+        panelCm.classList.remove("hidden");
+        panelFtIn.classList.add("hidden");
+      }
+      hideError();
+    }
+
+    function showError(msg) {
+      const err = document.getElementById("errorBox");
+      err.textContent = msg;
+      err.classList.remove("hidden");
+    }
+
+    function hideError() {
+      const err = document.getElementById("errorBox");
+      err.classList.add("hidden");
+      err.textContent = "";
+    }
+
+    // Calculate BMI and update UI
+    function calculateBMI() {
+      hideError();
+
+      const weight = parseFloat(document.getElementById("weightKg").value);
+      if (isNaN(weight) || weight <= 0 || weight > 300) {
+        showError("অনুগ্রহ করে সঠিক ওজন (কেজি) লিখুন।");
+        return;
+      }
+
+      let heightMeters = 0;
+      let heightDisplay = "";
+
+      if (currentHeightMode === "ftin") {
+        const ft = parseFloat(document.getElementById("heightFt").value) || 0;
+        const inch = parseFloat(document.getElementById("heightIn").value) || 0;
+        const totalInches = (ft * 12) + inch;
+        if (totalInches <= 0) {
+          showError("অনুগ্রহ করে সঠিক উচ্চতা (ফুট ও ইঞ্চি) লিখুন।");
+          return;
+        }
+        heightMeters = totalInches * 0.0254;
+        const cmApprox = (heightMeters * 100).toFixed(0);
+        heightDisplay = `${toBn(ft)} ফুট ${toBn(inch)} ইঞ্চি (${toBn(cmApprox)} সে.মি.)`;
+      } else {
+        const cm = parseFloat(document.getElementById("heightCm").value);
+        if (isNaN(cm) || cm < 30 || cm > 250) {
+          showError("অনুগ্রহ করে সঠিক উচ্চতা (সেন্টিমিটার) লিখুন।");
+          return;
+        }
+        heightMeters = cm / 100;
+        heightDisplay = `${toBn(cm)} সে.মি.`;
+      }
+
+      // Calculate BMI
+      const bmi = weight / (heightMeters * heightMeters);
+      const bmiFixed = bmi.toFixed(1);
+
+      // Calculate Ideal Weight Range (for BMI 18.5 to 24.9)
+      const idealMin = (18.5 * heightMeters * heightMeters).toFixed(1);
+      const idealMax = (24.9 * heightMeters * heightMeters).toFixed(1);
+
+      // Determine Category, Colors, and Practical Advice
+      let category = "";
+      let boxClasses = "";
+      let badgeClasses = "";
+      let valueColor = "";
+      let advice = "";
+
+      if (bmi < 18.5) {
+        category = "কম ওজন (Underweight)";
+        boxClasses = "rounded-2xl p-5 text-center border-l-4 mb-5 bg-sky-50 border-sky-500";
+        badgeClasses = "inline-block px-4 py-1 rounded-full text-sm sm:text-base font-bold mt-1 bg-sky-200 text-sky-900";
+        valueColor = "text-4xl sm:text-5xl font-bold my-1 text-sky-700";
+        advice = "আপনার ওজন স্বাভাবিকের চেয়ে কম। প্রতিদিন পুষ্টিকর ও ক্যালরিযুক্ত সুষম খাবার (ডাল, ডিম, মাছ, দুধ, বাদাম ও মৌসুমি ফলমূল) পর্যাপ্ত পরিমাণে গ্রহণ করুন। অতিরিক্ত দুর্বলতা, ক্ষুধামন্দা বা হঠাৎ ওজন কমে গেলে চিকিৎসকের পরামর্শ নিন।";
+      } else if (bmi < 25) {
+        category = "স্বাভাবিক ওজন (Normal)";
+        boxClasses = "rounded-2xl p-5 text-center border-l-4 mb-5 bg-emerald-50 border-emerald-500";
+        badgeClasses = "inline-block px-4 py-1 rounded-full text-sm sm:text-base font-bold mt-1 bg-emerald-200 text-emerald-900";
+        valueColor = "text-4xl sm:text-5xl font-bold my-1 text-emerald-700";
+        advice = "অভিনন্দন! আপনার ওজন উচ্চতার তুলনায় স্বাভাবিক আছে। এই সুস্থ ওজন ধরে রাখতে সুষম খাবার, পর্যাপ্ত পানি পান এবং প্রতিদিন অন্তত ৩০ মিনিট হাঁটা বা হালকা ব্যায়াম চালিয়ে যান।";
+      } else if (bmi < 30) {
+        category = "অতিরিক্ত ওজন (Overweight)";
+        boxClasses = "rounded-2xl p-5 text-center border-l-4 mb-5 bg-amber-50 border-amber-500";
+        badgeClasses = "inline-block px-4 py-1 rounded-full text-sm sm:text-base font-bold mt-1 bg-amber-200 text-amber-900";
+        valueColor = "text-4xl sm:text-5xl font-bold my-1 text-amber-700";
+        advice = "আপনার ওজন স্বাভাবিকের চেয়ে কিছুটা বেশি। ভাজাপোড়া, অতিরিক্ত তেল-চর্বি, চিনি ও কোমল পানীয় কমিয়ে শাকসবজি ও আঁশযুক্ত খাবার বাড়ান। প্রতিদিন নিয়মিত ৩০–৪৫ মিনিট হাঁটা ও রক্তচাপ/রক্তের শর্করা পরীক্ষা করার পরামর্শ রইল।";
+      } else {
+        category = "স্থূলতা (Obese)";
+        boxClasses = "rounded-2xl p-5 text-center border-l-4 mb-5 bg-rose-50 border-rose-500";
+        badgeClasses = "inline-block px-4 py-1 rounded-full text-sm sm:text-base font-bold mt-1 bg-rose-200 text-rose-900";
+        valueColor = "text-4xl sm:text-5xl font-bold my-1 text-rose-700";
+        advice = "আপনার ওজন ঝুঁকিপূর্ণ মাত্রায় বেশি। এতে উচ্চ রক্তচাপ, ডায়াবেটিস ও হৃদরোগের ঝুঁকি বাড়ে। নিয়ন্ত্রিত খাদ্যাভ্যাস ও নিয়মিত শারীরিক পরিশ্রম শুরু করুন এবং সঠিক চিকিৎসার জন্য উপজেলা স্বাস্থ্য কমপ্লেক্স বা চিকিৎসকের পরামর্শ নিন।";
+      }
+
+      // Position Gauge Pointer (scaled from BMI 15 to 40)
+      const clampedBmi = Math.min(Math.max(bmi, 15), 40);
+      const pointerPercent = ((clampedBmi - 15) / (40 - 15)) * 100;
+      document.getElementById("gaugePointer").style.left = `${pointerPercent}%`;
+
+      // Update Result DOM
+      document.getElementById("bmiHighlightBox").className = boxClasses;
+      document.getElementById("bmiValue").className = valueColor;
+      document.getElementById("bmiValue").textContent = toBn(bmiFixed);
+      document.getElementById("bmiCategoryBadge").className = badgeClasses;
+      document.getElementById("bmiCategoryBadge").textContent = category;
+
+      document.getElementById("statWeight").textContent = `${toBn(weight)} কেজি`;
+      document.getElementById("statHeight").textContent = heightDisplay;
+      document.getElementById("statIdealWeight").textContent = `${toBn(idealMin)} – ${toBn(idealMax)} কেজি`;
+      document.getElementById("healthAdvice").textContent = advice;
+
+      // Printable Patient Info
+      const pName = document.getElementById("patientName").value.trim();
+      const pAge = document.getElementById("patientAge").value.trim();
+      const printPatientInfo = document.getElementById("printPatientInfo");
+      if (pName || pAge) {
+        let text = "";
+        if (pName) text += `নাম: ${pName}`;
+        if (pName && pAge) text += "  |  ";
+        if (pAge) text += `বয়স: ${toBn(pAge)} বছর`;
+        document.getElementById("printPatientText").textContent = text;
+        const todayStr = new Date().toLocaleDateString("bn-BD", { year: "numeric", month: "long", day: "numeric" });
+        document.getElementById("printDateText").textContent = `তারিখ: ${todayStr}`;
+        printPatientInfo.classList.remove("hidden");
+      } else {
+        printPatientInfo.classList.add("hidden");
+      }
+
+      // Show Result Card & smooth scroll
+      const resultSection = document.getElementById("resultSection");
+      resultSection.classList.remove("hidden");
+      resultSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    // Reset all fields
+    function resetForm() {
+      document.getElementById("patientName").value = "";
+      document.getElementById("patientAge").value = "";
+      document.getElementById("weightKg").value = "";
+      document.getElementById("heightFt").value = "";
+      document.getElementById("heightIn").value = "";
+      document.getElementById("heightCm").value = "";
+      hideError();
+      document.getElementById("resultSection").classList.add("hidden");
+    }
+  </script>
+</body>
+</html>
