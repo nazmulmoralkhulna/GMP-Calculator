@@ -1,10 +1,11 @@
+```html
 <!DOCTYPE html>
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BMI ক্যালকুলেটর - কমিউনিটি ক্লিনিক</title>
-  <!-- Load Tailwind CSS for responsive layout & Hind Siliguri Bengali Font -->
+  <title>শিশুর পুষ্টি নির্ধারণ ক্যালকুলেটর (WHO / IMCI)</title>
+  <!-- Load Tailwind CSS & Hind Siliguri Bengali Font -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -27,7 +28,7 @@
       background-color: var(--bg);
       color: var(--text);
     }
-    /* Custom Editable Clinic Name Field */
+    /* Editable Clinic Name Field inside Header */
     .clinic-name-input {
       background: rgba(255, 255, 255, 0.16);
       border: 1.5px dashed rgba(255, 255, 255, 0.85);
@@ -43,11 +44,11 @@
       border-style: solid;
       outline: none;
     }
-    /* BMI Gauge Pointer Animation */
-    #gaugePointer {
-      transition: left 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    /* MUAC Pointer Transition */
+    #muacPointer {
+      transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    /* Print Slip Styling */
+    /* Clean Printable Slip Styling */
     @media print {
       body {
         background: #ffffff !important;
@@ -61,28 +62,34 @@
         color: #000000 !important;
         border: 1.5px solid #0f766e !important;
         box-shadow: none !important;
+        padding: 12px !important;
+        margin-bottom: 12px !important;
       }
       .clinic-name-input {
         background: transparent !important;
         border: none !important;
         color: #000000 !important;
         font-size: 1.25rem !important;
+        padding: 0 !important;
       }
       .print-card {
         box-shadow: none !important;
         border: 1px solid #cbd5e1 !important;
       }
+      .print-break-inside-avoid {
+        break-inside: avoid;
+      }
     }
   </style>
 </head>
 <body class="p-3 sm:p-5 min-h-screen flex flex-col">
-  <!-- Main Container -->
-  <div class="w-full max-w-2xl mx-auto flex-1">
+  <!-- Main Responsive Container -->
+  <div class="w-full max-w-3xl mx-auto flex-1">
 
     <!-- Header Section with Editable Clinic Name -->
     <header class="bg-gradient-to-br from-[#0f766e] to-[#0d9488] text-white p-5 rounded-2xl text-center shadow-lg mb-4">
       <h1 class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">
-        BMI (ওজন ও উচ্চতা) ক্যালকুলেটর
+        শিশুর পুষ্টি নির্ধারণ ক্যালকুলেটর (WHO / IMCI)
       </h1>
       <input
         type="text"
@@ -97,127 +104,124 @@
       </p>
     </header>
 
-    <!-- Input Card -->
-    <section class="no-print bg-white rounded-2xl p-4 sm:p-6 shadow-md border border-slate-200/70 mb-4">
-      <!-- Patient Info (Optional for Printable Slip) -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+    <!-- Input Form Card -->
+    <section class="no-print bg-white rounded-2xl p-4 sm:p-6 shadow-md border border-slate-200/80 mb-5">
+      <!-- Child Basic Info -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-4">
         <div class="sm:col-span-2">
-          <label for="patientName" class="block text-sm font-semibold text-[#115e59] mb-1">
-            রোগীর নাম (ঐচ্ছিক)
+          <label for="childName" class="block text-sm font-semibold text-[#115e59] mb-1">
+            শিশুর নাম (ঐচ্ছিক)
           </label>
           <input
             type="text"
-            id="patientName"
-            placeholder="যেমন: মোঃ রহিম উদ্দীন"
+            id="childName"
+            placeholder="যেমন: মোছাঃ তানিয়া আক্তার"
             class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-base focus:outline-none focus:border-[#0f766e] focus:ring-2 focus:ring-teal-500/20"
           />
         </div>
         <div>
-          <label for="patientAge" class="block text-sm font-semibold text-[#115e59] mb-1">
-            বয়স (বছর)
+          <label for="childGender" class="block text-sm font-semibold text-[#115e59] mb-1">
+            লিঙ্গ *
+          </label>
+          <select
+            id="childGender"
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-base bg-white focus:outline-none focus:border-[#0f766e] focus:ring-2 focus:ring-teal-500/20"
+          >
+            <option value="boy">ছেলে (Boy)</option>
+            <option value="girl">মেয়ে (Girl)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Measurements Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-4">
+        <div>
+          <label for="ageMonths" class="block text-sm font-semibold text-[#115e59] mb-1">
+            বয়স (মাস) *
           </label>
           <input
             type="number"
-            id="patientAge"
-            min="1"
-            max="120"
-            placeholder="যেমন: 35"
-            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-base focus:outline-none focus:border-[#0f766e] focus:ring-2 focus:ring-teal-500/20"
-          />
-        </div>
-      </div>
-
-      <!-- Weight Input -->
-      <div class="mb-4">
-        <label for="weightKg" class="block text-sm font-semibold text-[#115e59] mb-1">
-          ওজন (কেজি) *
-        </label>
-        <input
-          type="number"
-          id="weightKg"
-          step="0.1"
-          min="1"
-          max="300"
-          placeholder="যেমন: 62"
-          class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-base focus:outline-none focus:border-[#0f766e] focus:ring-2 focus:ring-teal-500/20"
-        />
-      </div>
-
-      <!-- Height Mode Tabs -->
-      <label class="block text-sm font-semibold text-[#115e59] mb-1.5">
-        উচ্চতা দেওয়ার পদ্ধতি বেছে নিন:
-      </label>
-      <div class="grid grid-cols-2 gap-2 mb-3">
-        <button
-          type="button"
-          id="tabFtIn"
-          onclick="switchHeightMode('ftin')"
-          class="py-2.5 px-3 rounded-xl font-semibold text-sm sm:text-base border-2 transition cursor-pointer bg-[#0f766e] text-white border-[#0f766e]"
-        >
-          ফুট ও ইঞ্চি (Feet/Inch)
-        </button>
-        <button
-          type="button"
-          id="tabCm"
-          onclick="switchHeightMode('cm')"
-          class="py-2.5 px-3 rounded-xl font-semibold text-sm sm:text-base border-2 transition cursor-pointer bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100"
-        >
-          সেন্টিমিটার (cm)
-        </button>
-      </div>
-
-      <!-- Panel 1: Feet & Inches -->
-      <div id="panelFtIn" class="grid grid-cols-2 gap-3 mb-4">
-        <div>
-          <label for="heightFt" class="block text-sm font-medium text-slate-700 mb-1">ফুট (Feet)</label>
-          <input
-            type="number"
-            id="heightFt"
-            min="1"
-            max="8"
-            placeholder="যেমন: 5"
-            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-base focus:outline-none focus:border-[#0f766e] focus:ring-2 focus:ring-teal-500/20"
-          />
-        </div>
-        <div>
-          <label for="heightIn" class="block text-sm font-medium text-slate-700 mb-1">ইঞ্চি (Inches)</label>
-          <input
-            type="number"
-            id="heightIn"
-            step="0.5"
+            id="ageMonths"
             min="0"
-            max="11.9"
-            placeholder="যেমন: 6"
+            max="59"
+            step="1"
+            placeholder="০ থেকে ৫৯"
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-base focus:outline-none focus:border-[#0f766e] focus:ring-2 focus:ring-teal-500/20"
+          />
+        </div>
+        <div>
+          <label for="weightKg" class="block text-sm font-semibold text-[#115e59] mb-1">
+            ওজন (কেজি) *
+          </label>
+          <input
+            type="number"
+            id="weightKg"
+            min="1"
+            max="40"
+            step="0.1"
+            placeholder="যেমন: 9.5"
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-base focus:outline-none focus:border-[#0f766e] focus:ring-2 focus:ring-teal-500/20"
+          />
+        </div>
+        <div>
+          <label for="heightCm" class="block text-sm font-semibold text-[#115e59] mb-1">
+            উচ্চতা / দৈর্ঘ্য (সে.মি.) *
+          </label>
+          <input
+            type="number"
+            id="heightCm"
+            min="45"
+            max="120"
+            step="0.5"
+            placeholder="যেমন: 78"
             class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-base focus:outline-none focus:border-[#0f766e] focus:ring-2 focus:ring-teal-500/20"
           />
         </div>
       </div>
 
-      <!-- Panel 2: Centimeters -->
-      <div id="panelCm" class="hidden mb-4">
-        <label for="heightCm" class="block text-sm font-medium text-slate-700 mb-1">উচ্চতা (সেন্টিমিটার / cm)</label>
-        <input
-          type="number"
-          id="heightCm"
-          step="0.5"
-          min="30"
-          max="250"
-          placeholder="যেমন: 168"
-          class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-base focus:outline-none focus:border-[#0f766e] focus:ring-2 focus:ring-teal-500/20"
-        />
+      <!-- MUAC & Bilateral Pitting Oedema -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5">
+        <div>
+          <label for="muacCm" class="block text-sm font-semibold text-[#115e59] mb-1">
+            MUAC (সে.মি.) — ঐচ্ছিক (৬–৫৯ মাস)
+          </label>
+          <input
+            type="number"
+            id="muacCm"
+            min="5"
+            max="25"
+            step="0.1"
+            placeholder="যেমন: 12.2"
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-base focus:outline-none focus:border-[#0f766e] focus:ring-2 focus:ring-teal-500/20"
+          />
+          <p class="text-xs text-slate-500 mt-1">৬–৫৯ মাস বয়সী শিশুর বাম হাতের উপরের মাঝের পরিধি</p>
+        </div>
+        <div>
+          <label for="oedema" class="block text-sm font-semibold text-[#115e59] mb-1">
+            পায়ে পানি আছে কি? (Bilateral Pitting Oedema) *
+          </label>
+          <select
+            id="oedema"
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-base bg-white focus:outline-none focus:border-[#0f766e] focus:ring-2 focus:ring-teal-500/20"
+          >
+            <option value="no">না (No)</option>
+            <option value="yes">হ্যাঁ — দুই পায়ে পানি আছে (Yes)</option>
+          </select>
+          <p class="text-xs text-slate-500 mt-1">দুই পায়ের পাতায় বৃদ্ধাঙ্গুল দিয়ে ৩ সেকেন্ড চাপ দিলে গর্ত হয়ে থাকলে 'হ্যাঁ' দিন</p>
+        </div>
       </div>
 
-      <!-- Validation Message Box (Inline, no alert()) -->
-      <div id="errorBox" class="hidden mb-3 px-3.5 py-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium"></div>
+      <!-- Inline Validation Message Box (No alert()) -->
+      <div id="errorBox" class="hidden mb-4 px-4 py-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium"></div>
 
       <!-- Action Buttons -->
       <div class="flex flex-wrap gap-2.5">
         <button
           type="button"
-          onclick="calculateBMI()"
+          onclick="assessNutrition()"
           class="flex-1 bg-[#0f766e] hover:bg-[#115e59] text-white font-semibold py-3 px-5 rounded-xl shadow transition cursor-pointer"
         >
-          BMI হিসাব করুন
+          পুষ্টি নির্ধারণ করুন
         </button>
         <button
           type="button"
@@ -230,80 +234,72 @@
     </section>
 
     <!-- Result & Printable Slip Section -->
-    <section id="resultSection" class="hidden print-card bg-white rounded-2xl p-4 sm:p-6 shadow-md border border-slate-200/70 mb-4">
-      <!-- Printable Patient Header -->
-      <div id="printPatientInfo" class="hidden border-b border-slate-200 pb-3 mb-4 text-center">
-        <p class="text-base sm:text-lg font-bold text-slate-800" id="printPatientText"></p>
-        <p class="text-xs text-slate-500 mt-0.5" id="printDateText"></p>
+    <section id="resultSection" class="hidden print-card bg-white rounded-2xl p-4 sm:p-6 shadow-md border border-slate-200/80 mb-5">
+      <!-- Child Summary Header -->
+      <div class="border-b border-slate-200 pb-3 mb-4 text-center">
+        <h2 class="text-lg sm:text-xl font-bold text-slate-800" id="resultChildSummary">শিশুর পুষ্টি মূল্যায়ন স্লিপ</h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5" id="resultDateSummary"></p>
       </div>
 
-      <!-- Main BMI Score Highlight -->
-      <div id="bmiHighlightBox" class="rounded-2xl p-5 text-center border-l-4 mb-5 bg-teal-50 border-[#0f766e]">
-        <div class="text-sm text-slate-600 font-medium">আপনার BMI (Body Mass Index)</div>
-        <div id="bmiValue" class="text-4xl sm:text-5xl font-bold my-1 text-[#0f766e]">—</div>
-        <div id="bmiCategoryBadge" class="inline-block px-4 py-1 rounded-full text-sm sm:text-base font-bold mt-1">
-          —
-        </div>
+      <!-- Prominent Overall Nutrition Status Badge -->
+      <div id="overallStatusBox" class="rounded-2xl p-5 text-center border-2 mb-5 print-break-inside-avoid">
+        <div class="text-sm font-semibold opacity-80">সামগ্রিক পুষ্টি অবস্থা (Overall Nutrition Status)</div>
+        <div id="overallStatusTitle" class="text-2xl sm:text-3xl font-bold mt-1">—</div>
+        <div id="overallStatusSub" class="text-sm font-medium mt-1 opacity-90">—</div>
       </div>
 
-      <!-- Color-Coded Visual BMI Gauge -->
-      <div class="mb-6">
-        <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1.5 px-0.5">
-          <span>১৫</span>
-          <span>১৮.৫</span>
-          <span>২৫</span>
-          <span>৩০</span>
-          <span>৪০+</span>
+      <!-- Visual Color-Coded MUAC Bar (Shown if MUAC provided) -->
+      <div id="muacVisualWrap" class="hidden mb-5 p-4 bg-slate-50 border border-slate-200 rounded-xl print-break-inside-avoid">
+        <div class="flex items-center justify-between text-sm font-bold text-[#115e59] mb-2">
+          <span>MUAC টেপ সূচক (৬–৫৯ মাস)</span>
+          <span id="muacReadingText">—</span>
         </div>
         <div class="relative w-full h-5 rounded-full overflow-hidden flex shadow-inner">
-          <div class="w-[14%] bg-sky-500" title="কম ওজন (<18.5)"></div>
-          <div class="w-[26%] bg-emerald-500" title="স্বাভাবিক (18.5-24.9)"></div>
-          <div class="w-[20%] bg-amber-400" title="অতিরিক্ত ওজন (25-29.9)"></div>
-          <div class="w-[40%] bg-rose-500" title="স্থূলতা (30+)"></div>
+          <div class="w-[33.3%] bg-rose-500" title="লাল: <11.5 cm (SAM)"></div>
+          <div class="w-[16.7%] bg-amber-400" title="হলুদ: 11.5-12.4 cm (MAM)"></div>
+          <div class="w-[50%] bg-emerald-500" title="সবুজ: ≥12.5 cm (স্বাভাবিক)"></div>
         </div>
-        <!-- Indicator Pointer -->
         <div class="relative w-full h-4">
-          <div id="gaugePointer" class="absolute top-0 -translate-x-1/2 flex flex-col items-center" style="left: 0%;">
-            <div class="w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-b-[9px] border-b-slate-800"></div>
+          <div id="muacPointer" class="absolute top-0 -translate-x-1/2 flex flex-col items-center" style="left: 0%;">
+            <div class="w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-b-[9px] border-b-slate-900"></div>
           </div>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs mt-1">
-          <div class="bg-sky-50 text-sky-800 rounded-lg py-1 px-1.5 font-semibold border border-sky-200">কম ওজন (&lt;১৮.৫)</div>
-          <div class="bg-emerald-50 text-emerald-800 rounded-lg py-1 px-1.5 font-semibold border border-emerald-200">স্বাভাবিক (১৮.৫–২৪.৯)</div>
-          <div class="bg-amber-50 text-amber-800 rounded-lg py-1 px-1.5 font-semibold border border-amber-200">অতিরিক্ত (২৫–২৯.৯)</div>
-          <div class="bg-rose-50 text-rose-800 rounded-lg py-1 px-1.5 font-semibold border border-rose-200">স্থূলতা (৩০+)</div>
+        <div class="flex justify-between text-xs font-semibold text-slate-600 mt-0.5">
+          <span class="text-rose-700">লাল (&lt;১১.৫) — SAM</span>
+          <span class="text-amber-700">হলুদ (১১.৫–১২.৪) — MAM</span>
+          <span class="text-emerald-700">সবুজ (≥১২.৫) — স্বাভাবিক</span>
         </div>
       </div>
 
-      <!-- Summary Stats Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
-          <div class="text-xs text-slate-500 font-medium">প্রদত্ত ওজন</div>
-          <div id="statWeight" class="text-lg font-bold text-slate-800 mt-0.5">—</div>
-        </div>
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
-          <div class="text-xs text-slate-500 font-medium">প্রদত্ত উচ্চতা</div>
-          <div id="statHeight" class="text-lg font-bold text-slate-800 mt-0.5">—</div>
-        </div>
-        <div class="bg-teal-50/70 border border-teal-200 rounded-xl p-3 text-center">
-          <div class="text-xs text-[#0f766e] font-semibold">আদর্শ ওজনের সীমা</div>
-          <div id="statIdealWeight" class="text-lg font-bold text-[#115e59] mt-0.5">—</div>
-        </div>
+      <!-- Indicators Breakdown Table -->
+      <h3 class="text-base font-bold text-[#115e59] mb-2">WHO / IMCI সূচকসমূহের বিস্তারিত ফলাফল:</h3>
+      <div class="overflow-x-auto mb-5 print-break-inside-avoid">
+        <table class="w-full border-collapse text-sm sm:text-base">
+          <thead>
+            <tr class="bg-[#0f766e] text-white">
+              <th class="p-2.5 border border-slate-200 text-left">সূচক (Indicator)</th>
+              <th class="p-2.5 border border-slate-200 text-center">বর্তমান মান</th>
+              <th class="p-2.5 border border-slate-200 text-center">অবস্থা (ক্যাটাগরি)</th>
+              <th class="p-2.5 border border-slate-200 text-left">মন্তব্য ও আদর্শ মান (কত থাকলে ভালো হতো)</th>
+            </tr>
+          </thead>
+          <tbody id="indicatorTableBody"></tbody>
+        </table>
       </div>
 
-      <!-- Practical Bengali Health Advice Box -->
-      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-4">
-        <h3 class="text-base font-bold text-[#115e59] mb-1.5">স্বাস্থ্য পরামর্শ:</h3>
-        <p id="healthAdvice" class="text-sm sm:text-base text-slate-700 leading-relaxed"></p>
+      <!-- Tailored Bengali Counseling & Referral Advice -->
+      <div id="adviceBox" class="rounded-xl p-4 border mb-4 print-break-inside-avoid bg-teal-50/70 border-teal-200">
+        <h3 class="text-base font-bold text-[#115e59] mb-2">পুষ্টি পরামর্শ ও করণীয় নির্দেশনা:</h3>
+        <ul id="adviceList" class="list-disc list-inside space-y-1.5 text-sm sm:text-base text-slate-800"></ul>
       </div>
 
-      <!-- Asian-Pacific Reference Note -->
-      <div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-3 text-xs sm:text-sm leading-relaxed mb-4">
-        <strong>নোট (এশিয়ান-প্যাসিফিক মানদণ্ড):</strong> বিশ্ব স্বাস্থ্য সংস্থার (WHO) সাধারণ মানদণ্ড অনুযায়ী স্বাভাবিক BMI ১৮.৫–২৪.৯। তবে দক্ষিণ এশীয়/বাংলাদেশিদের জন্য ঝুঁকি তুলনামূলকভাবে কম BMI-তেও শুরু হতে পারে (অতিরিক্ত ওজন ২৩–২৪.৯ এবং স্থূলতা ২৫+)। রক্তচাপ (BP) ও ডায়াবেটিস ঝুঁকি থাকলে নিয়মিত পরীক্ষা করুন।
+      <!-- Note -->
+      <div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-3 text-xs sm:text-sm leading-relaxed mb-4 print-break-inside-avoid">
+        <strong>দ্রষ্টব্য:</strong> এই মূল্যায়নটি WHO Child Growth Standards (Z-score রেফারেন্স মান) এবং জাতীয় IMCI গাইডলাইন অনুযায়ী তৈরি। কোনো শিশুর দুই পায়ে পানি (Oedema), MUAC &lt; ১১.৫ সে.মি. বা WHZ &lt; -3 SD থাকলে দেরি না করে দ্রুত উপজেলা স্বাস্থ্য কমপ্লেক্সের SAM কর্নার / চিকিৎসকের কাছে রেফার করুন।
       </div>
 
       <!-- Print Button -->
-      <div class="no-print flex gap-3">
+      <div class="no-print">
         <button
           type="button"
           onclick="window.print()"
@@ -322,173 +318,316 @@
   </footer>
 
   <script>
-    // LocalStorage key for editable clinic name
-    const CLINIC_NAME_KEY = "bmi_calc_clinic_name";
+    // =========================================================================
+    // 1. Clinic Name Persistence (localStorage)
+    // =========================================================================
+    const CLINIC_NAME_KEY = "imci_nutrition_clinic_name";
     const clinicNameInput = document.getElementById("clinicNameInput");
-
-    // Load saved clinic name if available
     const savedClinicName = localStorage.getItem(CLINIC_NAME_KEY);
     if (savedClinicName) {
       clinicNameInput.value = savedClinicName;
     }
-
-    // Save clinic name on edit
     clinicNameInput.addEventListener("input", () => {
       localStorage.setItem(CLINIC_NAME_KEY, clinicNameInput.value);
     });
 
-    // Bengali digit conversion helper
+    // Bengali digits helper
     const bnDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
     function toBn(val) {
       return String(val).replace(/\d/g, d => bnDigits[d]);
     }
 
-    let currentHeightMode = "ftin";
-
-    // Switch between Feet/Inch and cm tabs
-    function switchHeightMode(mode) {
-      currentHeightMode = mode;
-      const tabFtIn = document.getElementById("tabFtIn");
-      const tabCm = document.getElementById("tabCm");
-      const panelFtIn = document.getElementById("panelFtIn");
-      const panelCm = document.getElementById("panelCm");
-
-      if (mode === "ftin") {
-        tabFtIn.className = "py-2.5 px-3 rounded-xl font-semibold text-sm sm:text-base border-2 transition cursor-pointer bg-[#0f766e] text-white border-[#0f766e]";
-        tabCm.className = "py-2.5 px-3 rounded-xl font-semibold text-sm sm:text-base border-2 transition cursor-pointer bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100";
-        panelFtIn.classList.remove("hidden");
-        panelCm.classList.add("hidden");
-      } else {
-        tabCm.className = "py-2.5 px-3 rounded-xl font-semibold text-sm sm:text-base border-2 transition cursor-pointer bg-[#0f766e] text-white border-[#0f766e]";
-        tabFtIn.className = "py-2.5 px-3 rounded-xl font-semibold text-sm sm:text-base border-2 transition cursor-pointer bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100";
-        panelCm.classList.remove("hidden");
-        panelFtIn.classList.add("hidden");
+    // Linear interpolation helper for reference tables
+    function interpolate(x, table) {
+      if (x <= table[0][0]) return table[0].slice(1);
+      if (x >= table[table.length - 1][0]) return table[table.length - 1].slice(1);
+      for (let i = 0; i < table.length - 1; i++) {
+        const x0 = table[i][0];
+        const x1 = table[i + 1][0];
+        if (x >= x0 && x <= x1) {
+          const t = (x - x0) / (x1 - x0);
+          return table[i].slice(1).map((v0, idx) => v0 + t * (table[i + 1][idx + 1] - v0));
+        }
       }
-      hideError();
+      return table[0].slice(1);
     }
+
+    // =========================================================================
+    // 2. Embedded WHO Child Growth Standards Reference Tables
+    // Format: [key, -3SD, -2SD, Median, +2SD]
+    // =========================================================================
+
+    // Weight-for-Length/Height (cm -> kg) [45 cm to 110 cm]
+    const wfhBoy = [
+      [45, 1.9, 2.0, 2.4, 3.0], [50, 2.6, 2.9, 3.3, 4.0], [55, 3.6, 4.0, 4.5, 5.4],
+      [60, 4.7, 5.1, 5.9, 7.1], [65, 5.9, 6.3, 7.2, 8.7], [70, 6.8, 7.4, 8.4, 10.2],
+      [75, 7.7, 8.3, 9.5, 11.4], [80, 8.4, 9.1, 10.4, 12.6], [85, 9.2, 10.0, 11.5, 13.9],
+      [90, 10.2, 11.0, 12.7, 15.4], [95, 11.1, 12.0, 13.9, 16.9], [100, 12.1, 13.1, 15.2, 18.7],
+      [105, 13.2, 14.3, 16.7, 20.6], [110, 14.4, 15.6, 18.3, 22.8]
+    ];
+    const wfhGirl = [
+      [45, 1.9, 2.1, 2.5, 3.0], [50, 2.6, 2.8, 3.4, 4.0], [55, 3.6, 3.9, 4.5, 5.5],
+      [60, 4.6, 5.0, 5.8, 7.0], [65, 5.6, 6.1, 7.1, 8.6], [70, 6.5, 7.1, 8.2, 10.0],
+      [75, 7.3, 8.0, 9.2, 11.2], [80, 8.0, 8.8, 10.2, 12.5], [85, 8.9, 9.7, 11.3, 13.9],
+      [90, 9.8, 10.7, 12.5, 15.4], [95, 10.8, 11.8, 13.8, 17.1], [100, 11.7, 12.8, 15.0, 18.8],
+      [105, 12.8, 14.0, 16.5, 20.8], [110, 14.0, 15.3, 18.2, 23.0]
+    ];
+
+    // Weight-for-Age (months -> kg) [0 to 59 months]
+    const wfaBoy = [
+      [0, 2.1, 2.5, 3.3, 4.4], [3, 4.4, 5.0, 6.4, 8.0], [6, 5.7, 6.4, 7.9, 9.8],
+      [9, 6.4, 7.1, 8.9, 11.0], [12, 6.9, 7.7, 9.6, 12.0], [18, 7.8, 8.8, 10.9, 13.7],
+      [24, 8.6, 9.7, 12.2, 15.3], [36, 10.0, 11.3, 14.3, 18.3], [48, 11.2, 12.7, 16.3, 21.2],
+      [59, 12.3, 14.0, 18.2, 24.0]
+    ];
+    const wfaGirl = [
+      [0, 2.0, 2.4, 3.2, 4.2], [3, 4.0, 4.5, 5.8, 7.5], [6, 5.1, 5.7, 7.3, 9.3],
+      [9, 5.8, 6.5, 8.2, 10.5], [12, 6.3, 7.0, 8.9, 11.5], [18, 7.2, 8.1, 10.2, 13.2],
+      [24, 8.1, 9.0, 11.5, 14.8], [36, 9.6, 10.8, 13.9, 18.1], [48, 10.9, 12.3, 16.1, 21.5],
+      [59, 12.0, 13.7, 18.1, 24.6]
+    ];
+
+    // Height-for-Age (months -> cm) [0 to 59 months]
+    const hfaBoy = [
+      [0, 44.2, 46.1, 49.9, 53.7], [3, 55.3, 57.3, 61.4, 65.5], [6, 61.2, 63.3, 67.6, 71.9],
+      [9, 65.2, 67.5, 72.0, 76.5], [12, 68.6, 71.0, 75.7, 80.5], [18, 74.2, 76.9, 82.3, 87.7],
+      [24, 78.7, 81.7, 87.8, 93.9], [36, 85.0, 88.7, 96.1, 103.5], [48, 90.7, 94.9, 103.3, 111.7],
+      [59, 95.6, 100.3, 109.6, 118.9]
+    ];
+    const hfaGirl = [
+      [0, 43.6, 45.4, 49.1, 52.9], [3, 53.5, 55.6, 59.8, 64.0], [6, 58.9, 61.2, 65.7, 70.3],
+      [9, 62.9, 65.3, 70.1, 75.0], [12, 66.3, 68.9, 74.0, 79.2], [18, 72.0, 74.9, 80.7, 86.5],
+      [24, 76.7, 79.8, 86.4, 92.9], [36, 83.6, 87.4, 95.1, 102.7], [48, 89.8, 94.1, 102.7, 111.3],
+      [59, 94.7, 99.5, 108.9, 118.3]
+    ];
 
     function showError(msg) {
-      const err = document.getElementById("errorBox");
-      err.textContent = msg;
-      err.classList.remove("hidden");
+      const box = document.getElementById("errorBox");
+      box.textContent = msg;
+      box.classList.remove("hidden");
     }
-
     function hideError() {
-      const err = document.getElementById("errorBox");
-      err.classList.add("hidden");
-      err.textContent = "";
+      const box = document.getElementById("errorBox");
+      box.classList.add("hidden");
+      box.textContent = "";
     }
 
-    // Calculate BMI and update UI
-    function calculateBMI() {
+    // =========================================================================
+    // 3. Main Nutrition Assessment Logic
+    // =========================================================================
+    function assessNutrition() {
       hideError();
 
+      const childName = document.getElementById("childName").value.trim();
+      const gender = document.getElementById("childGender").value;
+      const genderLabel = gender === "boy" ? "ছেলে" : "মেয়ে";
+      const age = parseFloat(document.getElementById("ageMonths").value);
       const weight = parseFloat(document.getElementById("weightKg").value);
-      if (isNaN(weight) || weight <= 0 || weight > 300) {
-        showError("অনুগ্রহ করে সঠিক ওজন (কেজি) লিখুন।");
+      const height = parseFloat(document.getElementById("heightCm").value);
+      const muacRaw = document.getElementById("muacCm").value.trim();
+      const muac = muacRaw !== "" ? parseFloat(muacRaw) : null;
+      const oedema = document.getElementById("oedema").value === "yes";
+
+      // Validation
+      if (isNaN(age) || age < 0 || age > 59) {
+        showError("অনুগ্রহ করে শিশুর সঠিক বয়স লিখুন (০ থেকে ৫৯ মাস)।");
+        return;
+      }
+      if (isNaN(weight) || weight < 1 || weight > 40) {
+        showError("অনুগ্রহ করে শিশুর সঠিক ওজন (কেজি) লিখুন।");
+        return;
+      }
+      if (isNaN(height) || height < 45 || height > 120) {
+        showError("অনুগ্রহ করে শিশুর সঠিক উচ্চতা/দৈর্ঘ্য লিখুন (৪৫ থেকে ১২০ সে.মি.)।");
         return;
       }
 
-      let heightMeters = 0;
-      let heightDisplay = "";
+      let isSAM = false;
+      let isMAM = false;
 
-      if (currentHeightMode === "ftin") {
-        const ft = parseFloat(document.getElementById("heightFt").value) || 0;
-        const inch = parseFloat(document.getElementById("heightIn").value) || 0;
-        const totalInches = (ft * 12) + inch;
-        if (totalInches <= 0) {
-          showError("অনুগ্রহ করে সঠিক উচ্চতা (ফুট ও ইঞ্চি) লিখুন।");
-          return;
+      // A. Weight-for-Height / Length (WHZ - Wasting)
+      const wfhTable = gender === "boy" ? wfhBoy : wfhGirl;
+      const [wfhNeg3, wfhNeg2, wfhMed, wfhPos2] = interpolate(height, wfhTable);
+      let whzStatus = "", whzBadge = "", whzComment = "";
+      const wfhRangeText = `আদর্শ ওজন: ${toBn(wfhNeg2.toFixed(1))} – ${toBn(wfhPos2.toFixed(1))} কেজি`;
+      if (weight < wfhNeg3) {
+        whzStatus = "তীব্র অপুষ্টি (SAM, < -3 SD)";
+        whzBadge = "bg-rose-100 text-rose-800 border-rose-300";
+        const needed = (wfhNeg2 - weight).toFixed(1);
+        whzComment = `${wfhRangeText}। আদর্শ ওজনের চেয়ে ${toBn(needed)} কেজি কম। দ্রুত চিকিৎসা ও পুষ্টি সহায়তা প্রয়োজন।`;
+        isSAM = true;
+      } else if (weight < wfhNeg2) {
+        whzStatus = "মাঝারি অপুষ্টি (MAM, -3 থেকে < -2 SD)";
+        whzBadge = "bg-amber-100 text-amber-800 border-amber-300";
+        const needed = (wfhNeg2 - weight).toFixed(1);
+        whzComment = `${wfhRangeText}। আদর্শ ওজনের চেয়ে ${toBn(needed)} কেজি কম। অতিরিক্ত পুষ্টিকর খাবার দিন।`;
+        isMAM = true;
+      } else if (weight > wfhPos2) {
+        whzStatus = "অতিরিক্ত ওজনের ঝুঁকি / বেশি (> +2 SD)";
+        whzBadge = "bg-sky-100 text-sky-800 border-sky-300";
+        const excess = (weight - wfhPos2).toFixed(1);
+        whzComment = `${wfhRangeText}। আদর্শ ওজনের চেয়ে ${toBn(excess)} কেজি বেশি। সুষম খাবার ও শারীরিক সক্রিয়তায় নজর দিন।`;
+      } else {
+        whzStatus = "স্বাভাবিক (Normal)";
+        whzBadge = "bg-emerald-100 text-emerald-800 border-emerald-300";
+        whzComment = `${wfhRangeText}। স্বাভাবিক সীমার মধ্যে আছে।`;
+      }
+
+      // B. Weight-for-Age (WAZ - Underweight)
+      const wfaTable = gender === "boy" ? wfaBoy : wfaGirl;
+      const [wfaNeg3, wfaNeg2, wfaMed, wfaPos2] = interpolate(age, wfaTable);
+      let wazStatus = "", wazBadge = "", wazComment = "";
+      const wfaRangeText = `আদর্শ ওজন: ${toBn(wfaNeg2.toFixed(1))} – ${toBn(wfaPos2.toFixed(1))} কেজি`;
+      if (weight < wfaNeg3) {
+        wazStatus = "তীব্র কম ওজন (< -3 SD)";
+        wazBadge = "bg-rose-100 text-rose-800 border-rose-300";
+        const needed = (wfaNeg2 - weight).toFixed(1);
+        wazComment = `${wfaRangeText}। স্বাভাবিকের চেয়ে প্রায় ${toBn(needed)} কেজি কম।`;
+      } else if (weight < wfaNeg2) {
+        wazStatus = "কম ওজন (Underweight, -3 থেকে < -2 SD)";
+        wazBadge = "bg-amber-100 text-amber-800 border-amber-300";
+        const needed = (wfaNeg2 - weight).toFixed(1);
+        wazComment = `${wfaRangeText}। স্বাভাবিকের চেয়ে প্রায় ${toBn(needed)} কেজি কম।`;
+      } else if (weight > wfaPos2) {
+        wazStatus = "বয়সের তুলনায় বেশি ওজন (> +2 SD)";
+        wazBadge = "bg-sky-100 text-sky-800 border-sky-300";
+        const excess = (weight - wfaPos2).toFixed(1);
+        wazComment = `${wfaRangeText}। স্বাভাবিকের চেয়ে প্রায় ${toBn(excess)} কেজি বেশি।`;
+      } else {
+        wazStatus = "স্বাভাবিক (Normal)";
+        wazBadge = "bg-emerald-100 text-emerald-800 border-emerald-300";
+        wazComment = `${wfaRangeText}। স্বাভাবিক সীমার মধ্যে আছে।`;
+      }
+
+      // C. Height-for-Age (HAZ - Stunting)
+      const hfaTable = gender === "boy" ? hfaBoy : hfaGirl;
+      const [hfaNeg3, hfaNeg2, hfaMed, hfaPos2] = interpolate(age, hfaTable);
+      let hazStatus = "", hazBadge = "", hazComment = "";
+      const hfaRangeText = `আদর্শ উচ্চতা: ${toBn(hfaNeg2.toFixed(1))} – ${toBn(hfaPos2.toFixed(1))} সে.মি.`;
+      if (height < hfaNeg3) {
+        hazStatus = "তীব্র খর্বাকৃতি (< -3 SD)";
+        hazBadge = "bg-rose-100 text-rose-800 border-rose-300";
+        const needed = (hfaNeg2 - height).toFixed(1);
+        hazComment = `${hfaRangeText}। স্বাভাবিকের চেয়ে প্রায় ${toBn(needed)} সে.মি. কম। পুষ্টিকর খাবার ও চিকিৎসকের পরামর্শ নিন।`;
+      } else if (height < hfaNeg2) {
+        hazStatus = "খর্বাকৃতি (Stunting, -3 থেকে < -2 SD)";
+        hazBadge = "bg-amber-100 text-amber-800 border-amber-300";
+        const needed = (hfaNeg2 - height).toFixed(1);
+        hazComment = `${hfaRangeText}। স্বাভাবিকের চেয়ে প্রায় ${toBn(needed)} সে.মি. কম।`;
+      } else {
+        hazStatus = "স্বাভাবিক (Normal)";
+        hazBadge = "bg-emerald-100 text-emerald-800 border-emerald-300";
+        hazComment = `${hfaRangeText}। স্বাভাবিক সীমার মধ্যে আছে।`;
+      }
+
+      // D. MUAC Assessment (6-59 months)
+      let muacDisplay = "দেওয়া হয়নি", muacStatus = "প্রযোজ্য নয় / পরিমাপ করা হয়নি", muacBadge = "bg-slate-100 text-slate-700 border-slate-300", muacComment = "৬–৫৯ মাস বয়সী শিশুর ক্ষেত্রে ≥ ১২.৫ সে.মি. থাকা ভালো।";
+      const muacVisualWrap = document.getElementById("muacVisualWrap");
+      if (muac !== null && !isNaN(muac)) {
+        muacDisplay = `${toBn(muac.toFixed(1))} সে.মি.`;
+        if (age < 6) {
+          muacStatus = "৬ মাসের নিচে MUAC প্রযোজ্য নয়";
+          muacComment = "৬ মাসের কম বয়সী শিশুর জন্য ওজন ও উচ্চতা দিয়ে মূল্যায়ন করুন।";
+          muacVisualWrap.classList.add("hidden");
+        } else {
+          if (muac < 11.5) {
+            muacStatus = "লাল — তীব্র অপুষ্টি (SAM)";
+            muacBadge = "bg-rose-100 text-rose-800 border-rose-300";
+            muacComment = `আদর্শ MUAC: ≥ ১২.৫ সে.মি.। আরও প্রায় ${toBn((12.5 - muac).toFixed(1))} সে.মি. বাড়ানো প্রয়োজন — দ্রুত রেফার করুন।`;
+            isSAM = true;
+          } else if (muac < 12.5) {
+            muacStatus = "হলুদ — মাঝারি অপুষ্টি (MAM)";
+            muacBadge = "bg-amber-100 text-amber-800 border-amber-300";
+            muacComment = `আদর্শ MUAC: ≥ ১২.৫ সে.মি.। আরও প্রায় ${toBn((12.5 - muac).toFixed(1))} সে.মি. বাড়ানো প্রয়োজন।`;
+            isMAM = true;
+          } else {
+            muacStatus = "সবুজ — স্বাভাবিক (Normal)";
+            muacBadge = "bg-emerald-100 text-emerald-800 border-emerald-300";
+            muacComment = "আদর্শ MUAC: ≥ ১২.৫ সে.মি.। ভালো আছে, এই ধারা বজায় রাখুন।";
+          }
+          // Position MUAC Pointer (scaled 9.5 cm to 15.5 cm)
+          const clampedMuac = Math.min(Math.max(muac, 9.5), 15.5);
+          const pct = ((clampedMuac - 9.5) / (15.5 - 9.5)) * 100;
+          document.getElementById("muacPointer").style.left = `${pct}%`;
+          document.getElementById("muacReadingText").textContent = muacDisplay;
+          muacVisualWrap.classList.remove("hidden");
         }
-        heightMeters = totalInches * 0.0254;
-        const cmApprox = (heightMeters * 100).toFixed(0);
-        heightDisplay = `${toBn(ft)} ফুট ${toBn(inch)} ইঞ্চি (${toBn(cmApprox)} সে.মি.)`;
       } else {
-        const cm = parseFloat(document.getElementById("heightCm").value);
-        if (isNaN(cm) || cm < 30 || cm > 250) {
-          showError("অনুগ্রহ করে সঠিক উচ্চতা (সেন্টিমিটার) লিখুন।");
-          return;
-        }
-        heightMeters = cm / 100;
-        heightDisplay = `${toBn(cm)} সে.মি.`;
+        muacVisualWrap.classList.add("hidden");
       }
 
-      // Calculate BMI
-      const bmi = weight / (heightMeters * heightMeters);
-      const bmiFixed = bmi.toFixed(1);
-
-      // Calculate Ideal Weight Range (for BMI 18.5 to 24.9)
-      const idealMin = (18.5 * heightMeters * heightMeters).toFixed(1);
-      const idealMax = (24.9 * heightMeters * heightMeters).toFixed(1);
-
-      // Determine Category, Colors, and Practical Advice
-      let category = "";
-      let boxClasses = "";
-      let badgeClasses = "";
-      let valueColor = "";
-      let advice = "";
-
-      if (bmi < 18.5) {
-        category = "কম ওজন (Underweight)";
-        boxClasses = "rounded-2xl p-5 text-center border-l-4 mb-5 bg-sky-50 border-sky-500";
-        badgeClasses = "inline-block px-4 py-1 rounded-full text-sm sm:text-base font-bold mt-1 bg-sky-200 text-sky-900";
-        valueColor = "text-4xl sm:text-5xl font-bold my-1 text-sky-700";
-        advice = "আপনার ওজন স্বাভাবিকের চেয়ে কম। প্রতিদিন পুষ্টিকর ও ক্যালরিযুক্ত সুষম খাবার (ডাল, ডিম, মাছ, দুধ, বাদাম ও মৌসুমি ফলমূল) পর্যাপ্ত পরিমাণে গ্রহণ করুন। অতিরিক্ত দুর্বলতা, ক্ষুধামন্দা বা হঠাৎ ওজন কমে গেলে চিকিৎসকের পরামর্শ নিন।";
-      } else if (bmi < 25) {
-        category = "স্বাভাবিক ওজন (Normal)";
-        boxClasses = "rounded-2xl p-5 text-center border-l-4 mb-5 bg-emerald-50 border-emerald-500";
-        badgeClasses = "inline-block px-4 py-1 rounded-full text-sm sm:text-base font-bold mt-1 bg-emerald-200 text-emerald-900";
-        valueColor = "text-4xl sm:text-5xl font-bold my-1 text-emerald-700";
-        advice = "অভিনন্দন! আপনার ওজন উচ্চতার তুলনায় স্বাভাবিক আছে। এই সুস্থ ওজন ধরে রাখতে সুষম খাবার, পর্যাপ্ত পানি পান এবং প্রতিদিন অন্তত ৩০ মিনিট হাঁটা বা হালকা ব্যায়াম চালিয়ে যান।";
-      } else if (bmi < 30) {
-        category = "অতিরিক্ত ওজন (Overweight)";
-        boxClasses = "rounded-2xl p-5 text-center border-l-4 mb-5 bg-amber-50 border-amber-500";
-        badgeClasses = "inline-block px-4 py-1 rounded-full text-sm sm:text-base font-bold mt-1 bg-amber-200 text-amber-900";
-        valueColor = "text-4xl sm:text-5xl font-bold my-1 text-amber-700";
-        advice = "আপনার ওজন স্বাভাবিকের চেয়ে কিছুটা বেশি। ভাজাপোড়া, অতিরিক্ত তেল-চর্বি, চিনি ও কোমল পানীয় কমিয়ে শাকসবজি ও আঁশযুক্ত খাবার বাড়ান। প্রতিদিন নিয়মিত ৩০–৪৫ মিনিট হাঁটা ও রক্তচাপ/রক্তের শর্করা পরীক্ষা করার পরামর্শ রইল।";
-      } else {
-        category = "স্থূলতা (Obese)";
-        boxClasses = "rounded-2xl p-5 text-center border-l-4 mb-5 bg-rose-50 border-rose-500";
-        badgeClasses = "inline-block px-4 py-1 rounded-full text-sm sm:text-base font-bold mt-1 bg-rose-200 text-rose-900";
-        valueColor = "text-4xl sm:text-5xl font-bold my-1 text-rose-700";
-        advice = "আপনার ওজন ঝুঁকিপূর্ণ মাত্রায় বেশি। এতে উচ্চ রক্তচাপ, ডায়াবেটিস ও হৃদরোগের ঝুঁকি বাড়ে। নিয়ন্ত্রিত খাদ্যাভ্যাস ও নিয়মিত শারীরিক পরিশ্রম শুরু করুন এবং সঠিক চিকিৎসার জন্য উপজেলা স্বাস্থ্য কমপ্লেক্স বা চিকিৎসকের পরামর্শ নিন।";
+      // E. Bilateral Pitting Oedema (Overrides to SAM)
+      let oedemaStatus = "না (স্বাভাবিক)", oedemaBadge = "bg-emerald-100 text-emerald-800 border-emerald-300", oedemaComment = "পায়ে পানি নেই — ভালো লক্ষণ।";
+      if (oedema) {
+        oedemaStatus = "হ্যাঁ — তীব্র অপুষ্টি (SAM)!";
+        oedemaBadge = "bg-rose-200 text-rose-900 border-rose-400";
+        oedemaComment = "পায়ে পানি থাকা গুরুতর বিপদচিহ্ন — দ্রুত হাসপাতালে রেফার করুন।";
+        isSAM = true;
       }
 
-      // Position Gauge Pointer (scaled from BMI 15 to 40)
-      const clampedBmi = Math.min(Math.max(bmi, 15), 40);
-      const pointerPercent = ((clampedBmi - 15) / (40 - 15)) * 100;
-      document.getElementById("gaugePointer").style.left = `${pointerPercent}%`;
+      // F. Overall Classification & Tailored Advice
+      let overallBoxClass = "", overallTitle = "", overallSub = "";
+      const advice = [];
 
-      // Update Result DOM
-      document.getElementById("bmiHighlightBox").className = boxClasses;
-      document.getElementById("bmiValue").className = valueColor;
-      document.getElementById("bmiValue").textContent = toBn(bmiFixed);
-      document.getElementById("bmiCategoryBadge").className = badgeClasses;
-      document.getElementById("bmiCategoryBadge").textContent = category;
-
-      document.getElementById("statWeight").textContent = `${toBn(weight)} কেজি`;
-      document.getElementById("statHeight").textContent = heightDisplay;
-      document.getElementById("statIdealWeight").textContent = `${toBn(idealMin)} – ${toBn(idealMax)} কেজি`;
-      document.getElementById("healthAdvice").textContent = advice;
-
-      // Printable Patient Info
-      const pName = document.getElementById("patientName").value.trim();
-      const pAge = document.getElementById("patientAge").value.trim();
-      const printPatientInfo = document.getElementById("printPatientInfo");
-      if (pName || pAge) {
-        let text = "";
-        if (pName) text += `নাম: ${pName}`;
-        if (pName && pAge) text += "  |  ";
-        if (pAge) text += `বয়স: ${toBn(pAge)} বছর`;
-        document.getElementById("printPatientText").textContent = text;
-        const todayStr = new Date().toLocaleDateString("bn-BD", { year: "numeric", month: "long", day: "numeric" });
-        document.getElementById("printDateText").textContent = `তারিখ: ${todayStr}`;
-        printPatientInfo.classList.remove("hidden");
+      if (isSAM) {
+        overallBoxClass = "rounded-2xl p-5 text-center border-2 mb-5 bg-rose-50 border-rose-500 text-rose-900 print-break-inside-avoid";
+        overallTitle = "🔴 তীব্র অপুষ্টি (SAM)";
+        overallSub = oedema
+          ? "দুই পায়ে পানি (Oedema) শনাক্ত হয়েছে — অবিলম্বে জরুরি রেফারেল প্রয়োজন!"
+          : "উচ্চ ঝুঁকিপূর্ণ অপুষ্টি — দ্রুত উপজেলা স্বাস্থ্য কমপ্লেক্সে রেফার করুন।";
+        advice.push("দেরি না করে আজই শিশুটিকে উপজেলা স্বাস্থ্য কমপ্লেক্সের SAM কর্নার / চিকিৎসকের কাছে রেফার করুন।");
+        advice.push("রেফার করার পথে শিশুটিকে গরম কাপড়ে জড়িয়ে রাখুন এবং মায়ের বুকের দুধ বা অল্প করে পানি/খাবার খাওয়ানো চালিয়ে যান।");
+        advice.push("পায়ে পানি (Oedema) বা ক্ষুধামন্দা থাকলে বিষয়টি রেফারেল স্লিপে স্পষ্টভাবে উল্লেখ করুন।");
+      } else if (isMAM) {
+        overallBoxClass = "rounded-2xl p-5 text-center border-2 mb-5 bg-amber-50 border-amber-400 text-amber-900 print-break-inside-avoid";
+        overallTitle = "🟡 মাঝারি অপুষ্টি (MAM)";
+        overallSub = "অতিরিক্ত পুষ্টিকর খাবার ও নিয়মিত ফলো-আপ প্রয়োজন।";
+        advice.push("শিশুকে মায়ের বুকের দুধের পাশাপাশি প্রতিদিন ৩–৫ বার পুষ্টিকর ও শক্তিদায়ক খাবার (খিচুড়ি, ডিম, মাছ, ডাল, সবজি ও তেল) খাওয়ান।");
+        advice.push("খাবারের মাঝে ২ বার পুষ্টিকর নাস্তা (মৌসুমি ফল, কলা, সুজি বা বাদাম গুঁড়া) দিন।");
+        advice.push("পরিষ্কার-পরিচ্ছন্নতা ও হাত ধোয়ার অভ্যাস বজায় রাখুন এবং ২–৪ সপ্তাহ পর কমিউনিটি ক্লিনিকে এসে পুনরায় ওজন ও MUAC মাপুন।");
       } else {
-        printPatientInfo.classList.add("hidden");
+        overallBoxClass = "rounded-2xl p-5 text-center border-2 mb-5 bg-emerald-50 border-emerald-500 text-emerald-900 print-break-inside-avoid";
+        overallTitle = "🟢 স্বাভাবিক পুষ্টি (Normal)";
+        overallSub = "শিশুটির ওজন ও উচ্চতা বয়স অনুযায়ী ভালো অবস্থানে আছে।";
+        advice.push("অভিনন্দন! শিশুটির পুষ্টি অবস্থা স্বাভাবিক রয়েছে। এই অবস্থা বজায় রাখতে সুষম খাদ্য ও নিয়মিত বুকের দুধ (৬ মাস পর্যন্ত শুধুমাত্র বুকের দুধ ও ২৪ মাস পর্যন্ত পরিপূরক খাবারের সাথে) চালিয়ে যান।");
+        advice.push("প্রতি মাসে নিয়মিত ওজন ও উচ্চতা মেপে গ্রোথ চার্ট পর্যবেক্ষণ করুন।");
       }
 
-      // Show Result Card & smooth scroll
+      // Render Summary Header
+      const namePart = childName ? `নাম: ${childName}  |  ` : "";
+      document.getElementById("resultChildSummary").textContent = `${namePart}লিঙ্গ: ${genderLabel}  |  বয়স: ${toBn(age)} মাস`;
+      const todayStr = new Date().toLocaleDateString("bn-BD", { year: "numeric", month: "long", day: "numeric" });
+      document.getElementById("resultDateSummary").textContent = `মূল্যায়নের তারিখ: ${todayStr}`;
+
+      // Render Overall Box
+      document.getElementById("overallStatusBox").className = overallBoxClass;
+      document.getElementById("overallStatusTitle").textContent = overallTitle;
+      document.getElementById("overallStatusSub").textContent = overallSub;
+
+      // Render Indicator Table
+      const rows = [
+        { label: "উচ্চতা অনুযায়ী ওজন (WHZ)", val: `${toBn(weight)} কেজি / ${toBn(height)} সে.মি.<br><span class="text-xs text-slate-500">গড় (Median): ${toBn(wfhMed.toFixed(1))} কেজি</span>`, status: whzStatus, badge: whzBadge, comment: whzComment },
+        { label: "বয়স অনুযায়ী ওজন (WAZ)", val: `${toBn(weight)} কেজি (${toBn(age)} মাস)`, status: wazStatus, badge: wazBadge, comment: wazComment },
+        { label: "বয়স অনুযায়ী উচ্চতা (HAZ)", val: `${toBn(height)} সে.মি. (${toBn(age)} মাস)`, status: hazStatus, badge: hazBadge, comment: hazComment },
+        { label: "MUAC পরিমাপ (৬–৫৯ মাস)", val: muacDisplay, status: muacStatus, badge: muacBadge, comment: muacComment },
+        { label: "পায়ে পানি (Oedema)", val: oedema ? "হ্যাঁ" : "না", status: oedemaStatus, badge: oedemaBadge, comment: oedemaComment }
+      ];
+
+      document.getElementById("indicatorTableBody").innerHTML = rows.map(r => `
+        <tr class="odd:bg-white even:bg-slate-50">
+          <td class="p-2.5 border border-slate-200 font-semibold text-slate-800">${r.label}</td>
+          <td class="p-2.5 border border-slate-200 text-center text-slate-700">${r.val}</td>
+          <td class="p-2.5 border border-slate-200 text-center">
+            <span class="inline-block px-2.5 py-1 rounded-full text-xs sm:text-sm font-bold border ${r.badge}">${r.status}</span>
+          </td>
+          <td class="p-2.5 border border-slate-200 text-left text-xs sm:text-sm text-slate-700 leading-relaxed">${r.comment}</td>
+        </tr>
+      `).join("");
+
+      // Render Advice List
+      document.getElementById("adviceList").innerHTML = advice.map(item => `<li>${item}</li>`).join("");
+
+      // Show Results
       const resultSection = document.getElementById("resultSection");
       resultSection.classList.remove("hidden");
       resultSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -496,15 +635,17 @@
 
     // Reset all fields
     function resetForm() {
-      document.getElementById("patientName").value = "";
-      document.getElementById("patientAge").value = "";
+      document.getElementById("childName").value = "";
+      document.getElementById("childGender").value = "boy";
+      document.getElementById("ageMonths").value = "";
       document.getElementById("weightKg").value = "";
-      document.getElementById("heightFt").value = "";
-      document.getElementById("heightIn").value = "";
       document.getElementById("heightCm").value = "";
+      document.getElementById("muacCm").value = "";
+      document.getElementById("oedema").value = "no";
       hideError();
       document.getElementById("resultSection").classList.add("hidden");
     }
   </script>
 </body>
 </html>
+```
